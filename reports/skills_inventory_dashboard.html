@@ -1,0 +1,1650 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skill Control Console</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --bg-soft: #eef1f5;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: rgba(255, 255, 255, 0.92);
+      --line: #dde3ec;
+      --text: #12161f;
+      --muted: #667084;
+      --blue: #0a84ff;
+      --blue-soft: #e9f3ff;
+      --green: #1d8b72;
+      --green-soft: #e9fbf5;
+      --amber: #b47414;
+      --amber-soft: #fff7e8;
+      --red: #c13f35;
+      --red-soft: #fff0ee;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 42px rgba(17, 22, 31, 0.1);
+      --font-ui: "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+      --font-num: "SF Pro Display", "Segoe UI", sans-serif;
+      --grid-cols: 190px 95px 285px 210px 150px 115px 78px 78px 76px 140px 190px 650px 400px 170px 170px 110px;
+      --table-min-width: 3107px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 6% 2%, #ffffff 0%, transparent 32%),
+        radial-gradient(circle at 92% 3%, #f4f9ff 0%, transparent 30%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg-soft) 100%);
+      font-family: var(--font-ui);
+      min-height: 100%;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+      background-image: radial-gradient(#000 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1720px;
+      margin: 10px auto 20px;
+      padding: 0 12px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: -0.035em;
+      line-height: 1;
+      font-weight: 740;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .console-switch {
+      margin-bottom: 8px;
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .console-link {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .console-link:hover {
+      background: #f3f6fb;
+      color: #2d3543;
+    }
+
+    .console-link.active {
+      background: var(--blue-soft);
+      color: #0a5fbf;
+    }
+
+    .meta-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #2d3543;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(13, 19, 30, 0.08);
+    }
+
+    .btn.primary {
+      color: #0a5fbf;
+      border-color: #b6d7ff;
+      background: var(--blue-soft);
+    }
+
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.busy { opacity: .65; cursor: wait; }
+
+    .panel {
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: visible;
+      background: var(--panel-strong);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .top-strip {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+    }
+
+    .search-row {
+      min-height: 38px;
+      padding: 4px 10px;
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      width: min(640px, 100%);
+    }
+
+    .search svg {
+      width: 14px;
+      height: 14px;
+      color: #93a0b3;
+      flex: 0 0 auto;
+    }
+
+    .search input {
+      border: none;
+      outline: none;
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--font-ui);
+    }
+
+    .search input::placeholder { color: #97a3b5; }
+
+    .stats {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .stats-actions {
+      margin-left: 12px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stat {
+      min-height: 28px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat .k {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .stat .v {
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 730;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .filters {
+      padding: 4px 10px;
+      display: grid;
+      gap: 1.8px;
+      border-top: 1px solid #eef2f8;
+    }
+
+    .filter-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 25px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .filter-line::-webkit-scrollbar { height: 7px; }
+    .filter-line::-webkit-scrollbar-thumb { background: #cfd7e4; border-radius: 999px; }
+
+    .filter-label {
+      flex: 0 0 auto;
+      min-width: 72px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-weight: 620;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #fff;
+      color: #364154;
+      font-size: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .18s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: #c4d6ee;
+    }
+
+    .chip.active {
+      border-color: #9bc7fb;
+      background: var(--blue-soft);
+      color: #0f66c6;
+      box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.08) inset;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      overflow-y: clip;
+      scrollbar-width: none;
+      position: relative;
+    }
+
+    .table-wrap::-webkit-scrollbar { width: 0; height: 0; }
+
+    .global-xscroll {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 130;
+      height: 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 1px solid #d9e2ee;
+      border-radius: 999px;
+      background: rgba(248, 251, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(17, 22, 31, 0.16);
+      scrollbar-width: thin;
+    }
+
+    .global-xscroll::-webkit-scrollbar { height: 10px; }
+    .global-xscroll::-webkit-scrollbar-thumb { background: #aebbcf; border-radius: 999px; }
+
+    .global-xscroll-inner {
+      height: 1px;
+      min-width: var(--table-min-width);
+      pointer-events: none;
+    }
+
+    .table-head-wrap {
+      position: sticky;
+      top: var(--table-head-top, 0px);
+      z-index: 72;
+      background: #f8fbff;
+      border-bottom: 1px solid #e5ebf4;
+      overflow: hidden;
+    }
+
+    .table-head {
+      min-width: var(--table-min-width);
+      display: grid;
+      grid-template-columns: var(--grid-cols);
+      align-items: center;
+    }
+
+    .table-head .hcell {
+      color: #566175;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 7px 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-right: 0;
+    }
+
+    .table-head .hcell.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 95;
+      background: #f8fbff;
+      box-shadow: 6px 0 10px rgba(30, 40, 60, 0.04);
+    }
+
+    table {
+      width: 100%;
+      min-width: var(--table-min-width);
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+
+    thead { display: none; }
+
+    tbody td {
+      border-bottom: 1px solid #edf1f7;
+      padding: 6px 7px;
+      vertical-align: top;
+      color: #1c2432;
+      line-height: 1.32;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    tbody tr:hover td { background: #f8fbff; }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 46;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 6px 0 10px rgba(30, 40, 60, 0.04);
+    }
+
+    tbody tr:hover .sticky-col { background: #f8fbff; }
+
+    .skill {
+      font-size: 13px;
+      font-weight: 710;
+      letter-spacing: -0.01em;
+      word-break: break-word;
+    }
+
+    .branch {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #fff;
+      font-size: 11px;
+      white-space: normal;
+      word-break: break-word;
+      max-width: 100%;
+      line-height: 1.25;
+    }
+
+    .tag.core {
+      border-color: #add0fb;
+      background: var(--blue-soft);
+      color: #1168c9;
+      font-weight: 630;
+    }
+
+    .tag.custom {
+      border-color: #97d9c7;
+      background: var(--green-soft);
+      color: #1e7f68;
+      font-weight: 630;
+    }
+
+    .risk { font-weight: 680; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; }
+    .risk.low { color: var(--green); background: var(--green-soft); border: 1px solid #bfe9dd; border-radius: 999px; padding: 2px 8px; display: inline-flex; }
+    .risk.medium { color: var(--amber); background: var(--amber-soft); border: 1px solid #f3d8aa; border-radius: 999px; padding: 2px 8px; display: inline-flex; }
+    .risk.high { color: var(--red); background: var(--red-soft); border: 1px solid #efc5bf; border-radius: 999px; padding: 2px 8px; display: inline-flex; }
+
+    .risk-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .risk-main { color: #263042; }
+    .risk-sub { color: #6a7488; font-size: 11px; }
+
+    .score-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .score-card {
+      border: 1px solid #dfe7f1;
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px 9px;
+    }
+
+    .score-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #627089;
+      font-weight: 700;
+    }
+
+    .score-total {
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 760;
+      letter-spacing: -0.03em;
+      color: #111b2c;
+    }
+
+    .score-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .info-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #c6d3e6;
+      background: #f5f9ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: help;
+      user-select: none;
+      color: #8f9aad;
+      position: relative;
+      flex: 0 0 auto;
+      margin-top: -10px;
+      margin-left: -2px;
+    }
+
+    .info-dot::before {
+      content: "i";
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      font-family: "Segoe UI", Arial, sans-serif;
+      transform: translateY(-0.2px);
+    }
+
+    .info-dot::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: 0;
+      top: 18px;
+      min-width: 280px;
+      max-width: 420px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid #d8e0ec;
+      background: #fffffffa;
+      color: #324058;
+      box-shadow: 0 10px 24px rgba(19, 28, 43, 0.14);
+      font-size: 11px;
+      line-height: 1.35;
+      letter-spacing: 0;
+      white-space: normal;
+      word-break: break-word;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .12s ease;
+      z-index: 100;
+    }
+
+    .info-dot:hover::after {
+      opacity: 1;
+    }
+
+    .score-meta {
+      margin-top: 3px;
+      color: #6f7b8f;
+      font-size: 10px;
+    }
+
+    .score-body {
+      margin-top: 5px;
+      display: block;
+    }
+
+    .radar-box {
+      border: 1px solid #dde6f3;
+      border-radius: 10px;
+      background: #f8fbff;
+      min-height: 186px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .radar-box.empty {
+      color: #7d879a;
+      font-size: 11px;
+      background: #fafcff;
+    }
+
+    .formula {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #6f7b8f;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .update-insight {
+      display: grid;
+      gap: 5px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #2d3a4f;
+    }
+
+    .impact-pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      border-radius: 999px;
+      border: 1px solid #d2dceb;
+      background: #f7faff;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .impact-pill.high { color: #9f2d23; border-color: #edc1bb; background: #fff1ef; }
+    .impact-pill.mid { color: #915e0f; border-color: #f0d8b1; background: #fff8ea; }
+    .impact-pill.low { color: #1d7f69; border-color: #bde8dc; background: #ecfbf6; }
+    .impact-pill.unknown { color: #4a5a74; border-color: #d8e0ec; background: #f6f9ff; }
+
+    .insight-line b {
+      color: #142033;
+      margin-right: 4px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .act {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #273246;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+
+    .act:hover {
+      transform: translateY(-1px);
+      border-color: #c7d7ee;
+    }
+
+    .act.update { border-color: #b8d9ff; color: #0f67c6; }
+    .act.darwin { border-color: #d4bff0; color: #7b3dbf; }
+    .act.remove { border-color: #f3c4be; color: #b4291d; }
+
+    .act:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .snapshots {
+      display: grid;
+      gap: 5px;
+    }
+
+    .snap-item {
+      border: 1px dashed #cfd9e8;
+      border-radius: 8px;
+      padding: 5px;
+      background: #fbfcff;
+      font-size: 11px;
+      color: #2f3a4f;
+    }
+
+    .snap-item button {
+      margin-top: 4px;
+      border: 1px solid #c5d1e2;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .muted {
+      color: #7a8599;
+      font-size: 11px;
+    }
+
+    .score-lite {
+      border: 1px dashed #d6dfed;
+      border-radius: 10px;
+      background: #fbfcff;
+      padding: 5px 8px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-lite .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: #5f6f88;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .score-lite .state {
+      font-size: 11px;
+      color: #7a8599;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .radar-label {
+      fill: #55657d;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+
+    .radar-total {
+      fill: #0f1c30;
+      font-size: 26px;
+      font-weight: 760;
+      letter-spacing: -0.01em;
+      font-family: var(--font-num);
+    }
+
+    .radar-total-sub {
+      fill: #64748b;
+      font-size: 10px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .path {
+      color: #5f6d83;
+      font-size: 11px;
+      word-break: break-all;
+      line-height: 1.32;
+    }
+
+    .source {
+      color: #2f3a4f;
+      font-size: 11px;
+      line-height: 1.32;
+      word-break: break-all;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cdd9ea;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 24px rgba(19, 28, 43, 0.12);
+      color: #263042;
+      font-size: 12px;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1180px) {
+      .hero { grid-template-columns: 1fr; }
+      .toolbar { justify-content: flex-start; }
+      .search-row { grid-template-columns: 1fr; }
+      .stats { justify-content: flex-start; }
+      .stats-actions { margin-left: 6px; }
+      .filter-label { min-width: 72px; }
+    }
+
+    @media (max-width: 760px) {
+      .title { font-size: 24px; }
+      .stat .v { font-size: 15px; }
+      .search { width: 100%; }
+      .shell { padding: 0 8px; }
+      .hero { padding: 9px; }
+      .score-stack { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="console-switch" role="tablist" aria-label="Console switch">
+          <a class="console-link active" role="tab" aria-selected="true" href="/">Skill Console</a>
+          <a class="console-link" role="tab" aria-selected="false" href="/mcp">MCP Console</a>
+        </div>
+        <div class="title-row">
+          <h1 class="title">Skill Control Console</h1>
+          <p class="subtitle">全局技能盘点 + 项目治理策略 + 分支保护 + Darwin 双评分</p>
+        </div>
+        <div class="meta">
+          <span id="generated" class="meta-pill">Generated: -</span>
+          <span id="dup" class="meta-pill">Duplicate Groups: -</span>
+          <span id="token" class="meta-pill">GitHub Token: -</span>
+          <span id="llmToken" class="meta-pill">LLM Token: -</span>
+          <span id="gptCall" class="meta-pill">GPT Call: -</span>
+          <span id="policy" class="meta-pill">Policy: -</span>
+          <span id="last" class="meta-pill">Last Action: none</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="top-strip">
+        <div class="search-row">
+          <label class="search" aria-label="search skills">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="q" placeholder="Search skill, risk, score, path" />
+          </label>
+          <div class="stats">
+            <div class="stat"><span class="k">Total</span><span class="v" id="total">0</span></div>
+            <div class="stat"><span class="k">Shown</span><span class="v" id="shown">0</span></div>
+            <div class="stat"><span class="k">Core</span><span class="v" id="coreCount">0</span></div>
+            <div class="stat"><span class="k">Custom</span><span class="v" id="customCount">0</span></div>
+            <div class="stat"><span class="k">High Risk</span><span class="v" id="high">0</span></div>
+            <div class="stat"><span class="k">Darwin Avg</span><span class="v" id="darwinAvg">-</span></div>
+            <div class="stats-actions">
+              <button class="btn" id="refresh">Refresh Scan</button>
+              <button class="btn" id="darwinInc">Darwin Incremental</button>
+              <button class="btn" id="darwinFull">Darwin Full</button>
+              <button class="btn primary" id="updateAll">Check Updatable</button>
+            </div>
+          </div>
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+
+      <div class="table-head-wrap">
+          <div class="table-head" id="tableHead">
+            <div class="hcell sticky-col">Skill</div>
+            <div class="hcell">Kind</div>
+            <div class="hcell">Intro</div>
+            <div class="hcell">Source</div>
+          <div class="hcell">Developer</div>
+          <div class="hcell">Category</div>
+          <div class="hcell">Layer</div>
+          <div class="hcell">Status</div>
+          <div class="hcell">Risk</div>
+          <div class="hcell">Risk Summary</div>
+          <div class="hcell">Risk Details</div>
+          <div class="hcell">Darwin Native + ASM Native</div>
+          <div class="hcell">Update Insight</div>
+          <div class="hcell">Actions</div>
+          <div class="hcell">Snapshots</div>
+          <div class="hcell">Path</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col style="width:190px">
+            <col style="width:95px">
+            <col style="width:285px">
+            <col style="width:210px">
+            <col style="width:150px">
+            <col style="width:115px">
+            <col style="width:78px">
+            <col style="width:78px">
+            <col style="width:76px">
+            <col style="width:140px">
+            <col style="width:190px">
+            <col style="width:650px">
+            <col style="width:400px">
+            <col style="width:170px">
+            <col style="width:170px">
+            <col style="width:110px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="sticky-col" style="width:190px;">Skill</th>
+              <th style="width:95px;">Kind</th>
+              <th style="width:285px;">Intro</th>
+              <th style="width:210px;">Source</th>
+              <th style="width:150px;">Developer</th>
+              <th style="width:115px;">Category</th>
+              <th style="width:78px;">Layer</th>
+              <th style="width:78px;">Status</th>
+              <th style="width:76px;">Risk</th>
+              <th style="width:140px;">Risk Summary</th>
+              <th style="width:190px;">Risk Details</th>
+              <th style="width:650px;">Darwin Native + ASM Native</th>
+              <th style="width:400px;">Update Insight</th>
+              <th style="width:170px;">Actions</th>
+              <th style="width:170px;">Snapshots</th>
+              <th style="width:110px;">Path</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <div class="global-xscroll" id="globalXScroll" aria-label="Global horizontal scroll">
+    <div class="global-xscroll-inner" id="globalXScrollInner"></div>
+  </div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const state = {
+      q: "",
+      rows: [],
+      filters: {
+        skill_kind: new Set(),
+        category: new Set(),
+        developer_type: new Set(),
+        layer: new Set(),
+        risk_level: new Set(),
+        compare_status: new Set(),
+      }
+    };
+    let refreshInFlight = false;
+    const CACHE_KEYS = {
+      skills: "skill_console.cache.skills.v1",
+      mcp: "skill_console.cache.mcp_overview.v1",
+    };
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+
+    function setStatus(text) {
+      // 状态日志区已移除，仅保留顶部 Last Action。
+      return text;
+    }
+
+    function readSessionCache(key) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeSessionCache(key, payload) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), payload }));
+      } catch {}
+    }
+
+    function isFreshCache(entry, ttlMs = CACHE_TTL_MS) {
+      if (!entry || !entry.at) return false;
+      return Date.now() - Number(entry.at) <= ttlMs;
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const t = el("toast");
+      if (!t) return;
+      t.textContent = text;
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    async function withBusyButton(btn, ingText, runner) {
+      if (!btn) return runner();
+      const originalText = btn.textContent;
+      const originalDisabled = btn.disabled;
+      btn.disabled = true;
+      btn.classList.add("busy");
+      btn.textContent = ingText;
+      try {
+        return await runner();
+      } finally {
+        if (btn.isConnected) {
+          btn.disabled = originalDisabled;
+          btn.classList.remove("busy");
+          btn.textContent = originalText;
+        }
+      }
+    }
+
+    async function runRefreshScan() {
+      if (refreshInFlight) {
+        showToast("刷新正在执行中，请稍候…");
+        return null;
+      }
+      refreshInFlight = true;
+      const refreshBtn = el("refresh");
+      showToast("开始刷新：拉取最新快照");
+      try {
+        const data = await withBusyButton(refreshBtn, "Refreshing...", async () => {
+          const res = await fetch("/api/skills", { method: "GET" });
+          const payload = await res.json();
+          applyData(payload || {});
+          writeSessionCache(CACHE_KEYS.skills, payload || {});
+          el("last").textContent = "Last Action: Refresh snapshot";
+          return payload;
+        });
+        showToast("刷新完成：已更新最新快照");
+        return data || {};
+      } finally {
+        refreshInFlight = false;
+      }
+    }
+
+    async function runCheckUpdatable() {
+      const btn = el("updateAll");
+      const data = await withBusyButton(btn, "Checking...", () => callAction("check_outdated", ""));
+      const rows = data?.data?.rows || [];
+      const updatable = rows.filter((r) => r.compare_status === "UPDATABLE").length;
+      const notUpdatable = rows.filter((r) => r.compare_status === "NOT_UPDATABLE").length;
+      const uncomparable = rows.filter((r) => r.compare_status === "UNCOMPARABLE").length;
+      showToast(`检测完成：可更新 ${updatable} / 不可更新 ${notUpdatable} / 不可对比 ${uncomparable}`);
+      return data;
+    }
+
+    async function runDarwinJob(type, btn, ingText, beginText) {
+      if (refreshInFlight) {
+        showToast("已有任务在运行中，请稍候…");
+        return null;
+      }
+      refreshInFlight = true;
+      showToast(beginText);
+      const heartbeat = setInterval(() => showToast("Darwin 执行中，请稍候…"), 10000);
+      try {
+        const data = await withBusyButton(btn, ingText, () => callAction(type, ""));
+        showToast(data?.message || "Darwin 执行完成");
+        return data;
+      } finally {
+        clearInterval(heartbeat);
+        refreshInFlight = false;
+      }
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function formatBeijingTime(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      const fmt = new Intl.DateTimeFormat("zh-CN", {
+        timeZone: "Asia/Shanghai",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+      return `${fmt.format(d).replace(/\//g, "-")} (UTC+8)`;
+    }
+
+    function uniq(list, key) {
+      return [...new Set(list.map(x => x[key]).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b), "en"));
+    }
+
+    function makeLine(key, label, values) {
+      const row = document.createElement("div");
+      row.className = "filter-line";
+
+      const title = document.createElement("div");
+      title.className = "filter-label";
+      title.textContent = label;
+      row.appendChild(title);
+
+      const all = document.createElement("button");
+      all.className = "chip";
+      all.textContent = "All";
+      all.onclick = () => {
+        state.filters[key].clear();
+        renderFilters();
+        renderTable();
+      };
+      row.appendChild(all);
+
+      values.forEach((v) => {
+        const value = typeof v === "string" ? v : String(v?.value || "");
+        const text = typeof v === "string" ? v : String(v?.label || value);
+        if (!value) return;
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.textContent = text;
+        chip.dataset.value = value;
+        chip.onclick = () => {
+          if (state.filters[key].has(value)) state.filters[key].delete(value);
+          else state.filters[key].add(value);
+          renderFilters();
+          renderTable();
+        };
+        row.appendChild(chip);
+      });
+
+      return row;
+    }
+
+    function renderFiltersInto(wrap) {
+      wrap.innerHTML = "";
+      const defs = [
+        ["skill_kind", "Kind", ["core", "custom"]],
+        ["category", "Category", uniq(state.rows, "category")],
+        ["developer_type", "Developer", uniq(state.rows, "developer_type")],
+        ["layer", "Layer", uniq(state.rows, "layer")],
+        ["risk_level", "Risk", ["low", "medium", "high"]],
+        ["compare_status", "Update Status", [
+          { value: "UPDATABLE", label: "Updatable" },
+          { value: "NOT_UPDATABLE", label: "No Update" },
+          { value: "UNCOMPARABLE", label: "Uncomparable" },
+        ]],
+      ];
+
+      defs.forEach(([k, l, v]) => wrap.appendChild(makeLine(k, l, v)));
+
+      wrap.querySelectorAll(".filter-line").forEach((line, idx) => {
+        const key = defs[idx][0];
+        line.querySelectorAll(".chip").forEach((chip) => {
+          const value = chip.dataset.value || chip.textContent;
+          if (chip.textContent === "All" && state.filters[key].size === 0) chip.classList.add("active");
+          else if (state.filters[key].has(value)) chip.classList.add("active");
+          else chip.classList.remove("active");
+        });
+      });
+    }
+
+    function renderFilters() {
+      renderFiltersInto(el("filters"));
+    }
+
+    function pass(r) {
+      const q = state.q.trim().toLowerCase();
+      if (q) {
+        const text = [
+          r.name,
+          r.version,
+          r.intro,
+          r.source,
+          r.category,
+          r.developer_type,
+          r.risk_summary,
+          r.risk_details,
+          r.path,
+          r.skill_kind,
+          r.layer,
+        ].join(" ").toLowerCase();
+        if (!text.includes(q)) return false;
+      }
+      for (const [k, set] of Object.entries(state.filters)) {
+        if (set.size > 0 && !set.has(r[k])) return false;
+      }
+      return true;
+    }
+
+    function formatRiskLevel(level) {
+      const normalized = String(level || "low").toLowerCase();
+      return `<span class="risk ${esc(normalized)}">${esc(normalized)}</span>`;
+    }
+
+    function formatUpdateInsight(r) {
+      const raw = String(r.update_impact_grade || "待确认");
+      const level = raw.includes("高") ? "high" : raw.includes("中") ? "mid" : raw.includes("低") ? "low" : "unknown";
+      return `
+        <div class="update-insight">
+          <span class="impact-pill ${level}">影响分级：${esc(raw)}</span>
+          <div class="insight-line"><b>更新建议：</b>${esc(r.update_suggestion || "-")}</div>
+          <div class="insight-line"><b>内容判定：</b>${esc(r.update_content_judgment || "-")}</div>
+          <div class="insight-line"><b>Governance：</b>${esc(r.governance_hint || "待检查")}</div>
+        </div>
+      `;
+    }
+
+    function labelForDim(key) {
+      const map = {
+        structure: "Structure",
+        description: "Description",
+        workflow_clarity: "Workflow",
+        context_efficiency: "Context",
+        safety: "Safety",
+        testability: "Testability",
+        naming: "Naming",
+        frontmatter_quality: "Frontmatter",
+        edge_case_coverage: "Edge Cases",
+        checkpoint_design: "Checkpoint",
+        instruction_specificity: "Specificity",
+        resource_integration: "Resources",
+        overall_architecture: "Architecture",
+        live_test_performance: "Live Test",
+      };
+      return map[key] || key;
+    }
+
+    function renderRadarSvg(dims, total, palette = "darwin") {
+      const entries = Object.entries(dims || {});
+      if (!entries.length) return `<div class="radar-box empty">No dimensions</div>`;
+      const labels = entries.map(([k]) => labelForDim(k));
+      const values = entries.map(([, v]) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return 0;
+        return n > 10 ? Math.max(0, Math.min(100, n)) : Math.max(0, Math.min(100, n * 10));
+      });
+      const N = values.length;
+      const cx = 160, cy = 120, R = 90;
+      const rings = [20, 40, 60, 80, 100];
+
+      const angle = (i) => (-Math.PI / 2) + (2 * Math.PI * i / N);
+      const point = (radius, i) => {
+        const a = angle(i);
+        return [cx + radius * Math.cos(a), cy + radius * Math.sin(a)];
+      };
+      const poly = (pct) => {
+        const r = (pct / 100) * R;
+        return labels.map((_, i) => point(r, i).map((x) => x.toFixed(1)).join(",")).join(" ");
+      };
+      const valuePoly = labels.map((_, i) => {
+        const r = (values[i] / 100) * R;
+        return point(r, i).map((x) => x.toFixed(1)).join(",");
+      }).join(" ");
+      const spokes = labels.map((_, i) => {
+        const [x, y] = point(R, i);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(15,23,42,.16)" stroke-width="1"/>`;
+      }).join("");
+      const labelNodes = labels.map((text, i) => {
+        const [x, y] = point(R + 14, i);
+        const anchor = x < cx - 8 ? "end" : (x > cx + 8 ? "start" : "middle");
+        const score = Number.isFinite(Number(entries[i][1])) ? Number(entries[i][1]) : "-";
+        return `<text x="${x.toFixed(1)}" y="${(y + 2).toFixed(1)}" text-anchor="${anchor}" class="radar-label">${esc(String(text))} ${esc(String(score))}</text>`;
+      }).join("");
+
+      const tone = palette === "asm"
+        ? { fill: "rgba(37,99,235,.22)", stroke: "#2563eb", dot: "#1d4ed8" }
+        : { fill: "rgba(14,116,144,.24)", stroke: "#0e7490", dot: "#0f766e" };
+
+      const totalText = Number.isFinite(Number(total)) ? Number(total) : "-";
+        return `
+        <div class="radar-box">
+          <svg viewBox="0 0 320 240" width="100%" height="174" role="img" aria-label="score radar">
+            ${rings.map((r) => `<polygon points="${poly(r)}" fill="none" stroke="rgba(15,23,42,.12)" stroke-width="1"/>`).join("")}
+            ${spokes}
+            <polygon points="${valuePoly}" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.4"/>
+            ${labels.map((_, i) => {
+              const r = (values[i] / 100) * R;
+              const [x, y] = point(r, i);
+              return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="${tone.dot}" />`;
+            }).join("")}
+            ${labelNodes}
+            <text x="${cx}" y="${(cy - 2).toFixed(1)}" text-anchor="middle" class="radar-total">${esc(String(totalText))}</text>
+            <text x="${cx}" y="${(cy + 10).toFixed(1)}" text-anchor="middle" class="radar-total-sub">Total</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildWeightedFormula(total, dims, weights) {
+      if (!dims || !weights) return "-";
+      const order = Object.keys(weights || {});
+      const terms = [];
+      for (const key of order) {
+        const d = Number(dims[key]);
+        const w = Number(weights[key]);
+        if (!Number.isFinite(d) || !Number.isFinite(w)) continue;
+        terms.push(`${labelForDim(key)}(${d})*${w}`);
+      }
+      if (!terms.length) return "-";
+      const lhs = Number.isFinite(total) ? total : "-";
+      return `${lhs} = (${terms.join(" + ")}) / 100`;
+    }
+
+    function formatScoreCards(r) {
+      const darwinTotal = Number.isFinite(r.darwin_total) ? r.darwin_total : "-";
+      const asmTotal = Number.isFinite(r.asm_total) ? r.asm_total : "-";
+      const darwinDims = r.darwin_dims || null;
+      const asmDims = r.asm_dims || null;
+      const darwinFormula = r.darwin_formula || "Source: darwin-skill/results.tsv";
+      const asmFormula = r.asm_formula || "Source: AsmTotal = quality.provider.score (ASM native overall score)";
+      const darwinRadar = darwinDims ? renderRadarSvg(darwinDims, darwinTotal, "darwin") : `<div class="radar-box empty">No dimensions</div>`;
+      const asmRadar = asmDims ? renderRadarSvg(asmDims, asmTotal, "asm") : `<div class="radar-box empty">No dimensions</div>`;
+
+      return `
+        <div class="score-stack">
+          ${
+            darwinDims || Number.isFinite(r.darwin_total)
+              ? `
+                <div class="score-card">
+                  <div class="score-head">
+                    <div class="score-title">Darwin Native</div>
+                    <div class="score-right">
+                      <span class="info-dot" data-tip="${esc(darwinFormula)}"></span>
+                    </div>
+                  </div>
+                  ${
+                    darwinDims
+                      ? `<div class="score-body">${darwinRadar}</div>`
+                      : `<div class="muted">Darwin native score only</div>`
+                  }
+                </div>
+              `
+              : `
+                <div class="score-lite">
+                  <span class="label">Darwin Native</span>
+                  <span class="state">Not imported yet</span>
+                </div>
+              `
+          }
+          <div class="score-card">
+            <div class="score-head">
+              <div class="score-title">ASM Native</div>
+              <div class="score-right">
+                <span class="info-dot" data-tip="${esc(asmFormula)}"></span>
+              </div>
+            </div>
+            ${
+              asmDims
+                ? `<div class="score-body">${asmRadar}</div>`
+                : `<div class="muted">not evaluated</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    async function callAction(type, name, extra = {}) {
+      setStatus(`Running ${type}${name ? " for " + name : ""} ...`);
+      const controller = new AbortController();
+      const longRunning = new Set(["darwin_score_all", "darwin_score_incremental", "darwin_check", "darwin_optimize"]);
+      const timeoutMap = {
+        check_outdated: 180000,
+      };
+      const timeoutMs = timeoutMap[type] || (longRunning.has(type) ? 8 * 60 * 1000 : 45000);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, name, ...extra }),
+          signal: controller.signal,
+        });
+        const data = await res.json();
+        if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "failed");
+        applyData(data.data || {});
+        writeSessionCache(CACHE_KEYS.skills, data.data || {});
+        el("last").textContent = `Last Action: ${data.message || type}`;
+        setStatus(`${data.message || type}\n${String(data.output || "").slice(0, 1400)}`);
+        return data;
+      } catch (e) {
+        const msg = e?.name === "AbortError" ? `请求超时（${Math.round(timeoutMs / 1000)}s），请重试` : e.message;
+        setStatus(`Action failed: ${msg}`);
+        throw new Error(msg);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function renderTable() {
+      const rows = state.rows.filter(pass);
+
+      el("total").textContent = state.rows.length;
+      el("shown").textContent = rows.length;
+      el("coreCount").textContent = rows.filter((x) => x.skill_kind === "core").length;
+      el("customCount").textContent = rows.filter((x) => x.skill_kind === "custom").length;
+      el("high").textContent = rows.filter((x) => x.risk_level === "high").length;
+
+      const withDarwin = rows.filter((x) => Number.isFinite(x.darwin_total));
+      el("darwinAvg").textContent = withDarwin.length
+        ? Math.round(withDarwin.reduce((a, b) => a + b.darwin_total, 0) / withDarwin.length)
+        : "-";
+
+      const tb = el("tbody");
+      tb.innerHTML = "";
+
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+        const kindTag = `<span class="tag ${esc(r.skill_kind)}">${esc(r.skill_kind)}</span>`;
+
+        const snapshots = (r.snapshots || []).slice(0, 3).map((s) => `
+          <div class="snap-item">
+            <div>${esc(s.id)}</div>
+            <button data-act="rollback" data-name="${esc(r.name)}" data-snapshot="${esc(s.id)}">Rollback</button>
+          </div>
+        `).join("") || "<span class='muted'>no snapshots</span>";
+
+        const disUpdate = r.compare_status === "UPDATABLE" ? "" : "disabled";
+        const updateText = r.compare_status === "UNCOMPARABLE" ? "Uncomparable" : "Update";
+        const updateTitle = r.compare_reason || (r.can_update ? "Update available" : "No update available");
+        const disUninstall = r.builtin ? "disabled" : "";
+
+        tr.innerHTML = `
+          <td class="sticky-col">
+            <div class="skill">${esc(r.name)}</div>
+            ${r.skill_kind === "custom" ? `<div class="branch">branch of: ${esc(r.core_name || "-")}</div>` : ""}
+          </td>
+          <td>${kindTag}</td>
+          <td>${esc(r.intro || "")}</td>
+          <td><div class="source">${esc(r.source || "-")}</div></td>
+          <td><span class="tag">${esc(r.developer_type || "-")}</span></td>
+          <td><span class="tag">${esc(r.category || "-")}</span></td>
+          <td>${esc(r.layer || "-")}</td>
+          <td>${esc(r.status || "-")}</td>
+          <td>${formatRiskLevel(r.risk_level)}</td>
+          <td>
+            <div class="risk-summary">
+              <div class="risk-main">${esc(r.risk_summary || "-")}</div>
+              <div class="risk-sub">level-driven summary</div>
+            </div>
+          </td>
+          <td>${esc(r.risk_details || "-")}</td>
+          <td>${formatScoreCards(r)}</td>
+          <td>${formatUpdateInsight(r)}</td>
+          <td>
+            <div class="actions">
+              <button class="act update" ${disUpdate} title="${esc(updateTitle)}" data-act="update" data-name="${esc(r.name)}">${esc(updateText)}</button>
+              <button class="act darwin" data-act="darwin_check" data-name="${esc(r.name)}">Darwin Self-check</button>
+              <button class="act darwin" data-act="darwin_optimize" data-name="${esc(r.name)}">Darwin Optimize</button>
+              <button class="act" data-act="audit_one" data-name="${esc(r.name)}">Re-Audit</button>
+              <button class="act remove" ${disUninstall} data-act="uninstall" data-name="${esc(r.name)}">Uninstall</button>
+            </div>
+          </td>
+          <td><div class="snapshots">${snapshots}</div></td>
+          <td><div class="path">${esc(r.path || "-")}</div></td>
+        `;
+
+        tb.appendChild(tr);
+      }
+
+      tb.querySelectorAll("button[data-act]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          const clicked = e.currentTarget;
+          const type = clicked.getAttribute("data-act");
+          const name = clicked.getAttribute("data-name") || "";
+          const snap = clicked.getAttribute("data-snapshot") || "";
+          const ingMap = {
+            update: "Updating...",
+            darwin_check: "Checking...",
+            darwin_optimize: "Optimizing...",
+            audit_one: "Auditing...",
+            uninstall: "Uninstalling...",
+            rollback: "Rolling back...",
+          };
+
+          if (type === "uninstall") {
+            if (!confirm(`确认卸载 ${name} ?`)) return;
+          }
+          try {
+            if (type === "rollback") {
+              if (!confirm(`确认回滚 ${name} 到 ${snap} ?`)) return;
+              const data = await withBusyButton(clicked, ingMap[type] || "Working...", () =>
+                callAction(type, name, { snapshot_id: snap })
+              );
+              showToast(data?.message || "已完成");
+              return;
+            }
+            const data = await withBusyButton(clicked, ingMap[type] || "Working...", () => callAction(type, name));
+            showToast(data?.message || "已完成");
+          } catch (err) {
+            showToast(`操作失败：${err.message}`);
+          }
+        });
+      });
+    }
+
+    function applyData(data) {
+      state.rows = data.rows || [];
+      el("generated").textContent = `Generated: ${formatBeijingTime(data.generated_at)}`;
+      el("dup").textContent = `Duplicate Groups: ${data.duplicate_groups || 0}`;
+      el("token").textContent = `GitHub Token: ${data.token_connected ? "Connected" : "Not Connected"}`;
+      el("llmToken").textContent = `LLM Token: ${data.llm_token_connected ? "Connected" : "Not Connected"}`;
+      const g = data.gpt_call_status || {};
+      const gptOk = g?.last_success_at ? `Success @ ${formatBeijingTime(g.last_success_at)}` : "";
+      const gptErr = g?.last_error ? `Failed (${g.last_error})` : "";
+      const gptTried = !gptOk && !gptErr && g?.last_attempt_at
+        ? `Attempted @ ${formatBeijingTime(g.last_attempt_at)}`
+        : "";
+      const gptNever = !gptOk && !gptErr && !gptTried ? "Not Called Yet" : "";
+      el("gptCall").textContent = `GPT Call: ${gptOk || gptErr || gptTried || gptNever}`;
+      const p = data.policy || {};
+      el("policy").textContent = `Policy: ${p.project_name || "-"} | custom-first=${p.routing?.enforce_custom_before_core ? "yes" : "no"} | darwin-mode=${p.darwin?.mode || "readonly"}`;
+      renderFilters();
+      syncSticky();
+      renderTable();
+    }
+
+    el("q").addEventListener("input", (e) => {
+      state.q = e.target.value;
+      renderTable();
+    });
+
+    el("refresh").addEventListener("click", async () => {
+      try {
+        await runRefreshScan();
+      } catch (err) {
+        showToast(`刷新失败：${err.message}`);
+      }
+    });
+    el("darwinInc").addEventListener("click", async () => {
+      const btn = el("darwinInc");
+      try {
+        await runDarwinJob("darwin_score_incremental", btn, "Incremental...", "开始 Darwin 增量扫描");
+      } catch (e) {
+        showToast(`Darwin 增量失败：${e.message}`);
+      }
+    });
+    el("darwinFull").addEventListener("click", async () => {
+      const btn = el("darwinFull");
+      try {
+        await runDarwinJob("darwin_score_all", btn, "Full Scanning...", "开始 Darwin 全量扫描");
+      } catch (e) {
+        showToast(`Darwin 全量失败：${e.message}`);
+      }
+    });
+    el("updateAll").addEventListener("click", async () => {
+      try {
+        await runCheckUpdatable();
+      } catch (e) {
+        showToast(`检测失败：${e.message}`);
+      }
+    });
+
+    function syncSticky() {
+      const strip = document.querySelector(".top-strip");
+      const top = strip ? Math.ceil(strip.getBoundingClientRect().height) : 0;
+      document.documentElement.style.setProperty("--table-head-top", `${top}px`);
+    }
+    window.addEventListener("resize", syncSticky);
+    window.addEventListener("load", syncSticky);
+
+    const wrap = document.querySelector(".table-wrap");
+    const xGlobal = document.getElementById("globalXScroll");
+    const xGlobalInner = document.getElementById("globalXScrollInner");
+    const head = document.getElementById("tableHead");
+    if (wrap && head) {
+      const pinned = head.querySelector(".hcell.sticky-col");
+      if (xGlobalInner) xGlobalInner.style.width = `${Math.max(wrap.scrollWidth, wrap.clientWidth)}px`;
+
+      let syncing = false;
+      wrap.addEventListener("scroll", () => {
+        if (syncing) return;
+        syncing = true;
+        const x = wrap.scrollLeft;
+        if (xGlobal) xGlobal.scrollLeft = x;
+        head.style.transform = `translateX(${-x}px)`;
+        if (pinned) pinned.style.transform = `translateX(${x}px)`;
+        syncing = false;
+      }, { passive: true });
+      if (xGlobal) {
+        xGlobal.addEventListener("scroll", () => {
+          if (syncing) return;
+          syncing = true;
+          wrap.scrollLeft = xGlobal.scrollLeft;
+          syncing = false;
+        }, { passive: true });
+      }
+      const x0 = wrap.scrollLeft;
+      if (xGlobal) xGlobal.scrollLeft = x0;
+      head.style.transform = `translateX(${-x0}px)`;
+      if (pinned) pinned.style.transform = `translateX(${x0}px)`;
+
+      const resizeSync = () => {
+        if (xGlobalInner) xGlobalInner.style.width = `${Math.max(wrap.scrollWidth, wrap.clientWidth)}px`;
+      };
+      window.addEventListener("resize", resizeSync);
+      requestAnimationFrame(resizeSync);
+    }
+
+    async function loadInitialData() {
+      try {
+        const cached = readSessionCache(CACHE_KEYS.skills);
+        if (cached?.payload) {
+          applyData(cached.payload || {});
+          el("last").textContent = "Last Action: Loaded from session cache";
+          if (isFreshCache(cached)) return;
+        }
+
+        const res = await fetch("/api/skills", { method: "GET", cache: "no-store" });
+        const payload = await res.json();
+        applyData(payload || {});
+        writeSessionCache(CACHE_KEYS.skills, payload || {});
+        el("last").textContent = "Last Action: Loaded current snapshot (no auto scan/check)";
+      } catch (e) {
+        showToast(`初始化失败：${e.message}`);
+      }
+    }
+
+    async function warmMcpCache() {
+      const cached = readSessionCache(CACHE_KEYS.mcp);
+      if (isFreshCache(cached)) return;
+      const res = await fetch("/api/mcp/overview", { method: "GET", cache: "no-store" });
+      if (!res.ok) return;
+      const payload = await res.json();
+      writeSessionCache(CACHE_KEYS.mcp, payload || {});
+    }
+
+    warmMcpCache().catch(() => {});
+    loadInitialData();
+  </script>
+</body>
+</html>
+

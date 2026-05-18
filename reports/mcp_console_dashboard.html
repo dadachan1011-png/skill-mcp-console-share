@@ -1,0 +1,1041 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Console</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --bg-soft: #eef1f5;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: rgba(255, 255, 255, 0.92);
+      --line: #dde3ec;
+      --text: #12161f;
+      --muted: #667084;
+      --blue-soft: #e9f3ff;
+      --green-soft: #e9fbf5;
+      --amber-soft: #fff7e8;
+      --red-soft: #fff0ee;
+      --radius-lg: 18px;
+      --shadow: 0 14px 42px rgba(17, 22, 31, 0.1);
+      --font-ui: "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 6% 2%, #ffffff 0%, transparent 32%),
+        radial-gradient(circle at 92% 3%, #f4f9ff 0%, transparent 30%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg-soft) 100%);
+      font-family: var(--font-ui);
+      min-height: 100%;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+      background-image: radial-gradient(#000 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1720px;
+      margin: 10px auto 20px;
+      padding: 0 12px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .title { margin: 0; font-size: 30px; letter-spacing: -0.035em; line-height: 1; font-weight: 740; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: 0.01em; }
+
+    .meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .console-switch {
+      margin-bottom: 8px;
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .console-link {
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .console-link:hover { background: #f3f6fb; color: #2d3543; }
+    .console-link.active { background: var(--blue-soft); color: #0a5fbf; }
+
+    .meta-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: #fff;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .panel {
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: visible;
+      background: var(--panel-strong);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .top-strip {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      box-shadow: 0 8px 20px rgba(16, 23, 35, 0.06);
+    }
+
+    .search-row {
+      min-height: 38px;
+      padding: 4px 10px;
+      display: grid;
+      grid-template-columns: minmax(300px, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      width: min(640px, 100%);
+    }
+
+    .search input {
+      border: none;
+      outline: none;
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--font-ui);
+    }
+
+    .stats { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+    .stats-actions { margin-left: 12px; display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .stat {
+      min-height: 28px;
+      padding: 2px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat .k { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .stat .v { font-size: 15px; font-weight: 730; letter-spacing: -0.02em; line-height: 1; }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #2d3543;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(13, 19, 30, 0.08); }
+    .btn.primary { color: #0a5fbf; border-color: #b6d7ff; background: var(--blue-soft); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn.busy { opacity: .65; cursor: wait; }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: #8a95a8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .seg-btn + .seg-btn { border-left: 1px solid #e8edf5; }
+    .seg-btn:hover { background: #f5f8fd; color: #4c5970; }
+    .seg-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .seg-btn.busy { opacity: .65; cursor: wait; }
+    .seg-btn.active {
+      background: var(--blue-soft);
+      color: #0a5fbf;
+      box-shadow: inset 0 0 0 1px #b8d8ff;
+    }
+
+    .more-wrap { position: relative; }
+    .more-menu {
+      position: absolute;
+      right: 0;
+      top: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 22px rgba(18, 24, 36, .14);
+      min-width: 120px;
+      padding: 4px;
+      display: none;
+      z-index: 120;
+    }
+    .more-menu.open { display: block; }
+    .more-item {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #2d3543;
+      cursor: pointer;
+    }
+    .more-item:hover { background: #f4f7fc; }
+    .more-item:disabled { opacity: .55; cursor: not-allowed; }
+    .more-item.busy { opacity: .65; cursor: wait; }
+
+    .filter-layout {
+      padding: 6px 10px 8px;
+      border-top: 1px solid #eef2f8;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .filter-row { display: grid; gap: 2px; }
+    .filter-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 25px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .filter-line::-webkit-scrollbar { height: 7px; }
+    .filter-line::-webkit-scrollbar-thumb { background: #cfd7e4; border-radius: 999px; }
+
+    .filter-label {
+      flex: 0 0 auto;
+      min-width: 72px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-weight: 620;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      background: #fff;
+      color: #364154;
+      font-size: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .18s ease;
+    }
+
+    .chip:hover { transform: translateY(-1px); border-color: #c4d6ee; }
+    .chip.active { border-color: #9bc7fb; background: var(--blue-soft); color: #0f66c6; box-shadow: 0 0 0 1px rgba(10,132,255,.08) inset; }
+
+    .mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(170px, 1fr));
+      gap: 8px;
+      min-width: 360px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 8px;
+    }
+
+    .mini-title { font-size: 11px; color: #5c6a80; font-weight: 700; margin-bottom: 6px; }
+    .mini-body { display: flex; align-items: center; gap: 8px; }
+
+    .pie {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid #e0e7f2;
+      flex: 0 0 auto;
+      background: conic-gradient(#dde6f5 0 100%);
+    }
+
+    .legend { display: grid; gap: 3px; min-width: 0; }
+    .legend-line { font-size: 11px; color: #425066; white-space: nowrap; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 5px; vertical-align: middle; }
+
+    .diff-line {
+      padding: 0 10px 8px;
+      color: #5c6a80;
+      font-size: 12px;
+      border-top: 1px solid #eef2f8;
+    }
+
+    .table-wrap {
+      margin-top: 0;
+      overflow: auto;
+      border-top: 1px solid #e5ebf4;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 2260px; font-size: 12px; table-layout: fixed; }
+    th, td { border-bottom: 1px solid #edf1f7; padding: 7px; text-align: left; vertical-align: top; line-height: 1.32; }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fbff;
+      color: #566175;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #f8fbff;
+      box-shadow: 1px 0 0 #e5ebf4;
+    }
+
+    tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #fff;
+      box-shadow: 1px 0 0 #e5ebf4;
+    }
+
+    tbody tr:hover td { background: #f8fbff; }
+    tbody tr:hover td:first-child { background: #f8fbff; }
+
+    .badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 11px; display: inline-block; background: #fff; }
+    .badge.good { background: var(--green-soft); color: #1d8b72; border-color: #bfe9dd; }
+    .badge.bad { background: var(--red-soft); color: #c13f35; border-color: #efc5bf; }
+    .badge.unk { background: #f3f6fb; color: #6a7485; }
+
+    .reason-main { color: #667084; }
+    .reason-sub { color: #98a2b3; font-size: 11px; }
+
+    .insight-main { color: #334155; }
+    .insight-sub { margin-top: 4px; color: #667085; font-size: 11px; }
+    .insight-source { margin-top: 4px; color: #98a2b3; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .act {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #273246;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .act:hover { transform: translateY(-1px); border-color: #c7d7ee; }
+    .act:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .act.busy { opacity: .6; cursor: wait; }
+    .act.white { border-color: #bfe9dd; color: #1d7f69; }
+    .act.remove { border-color: #f3c4be; color: #b4291d; }
+
+    .source-file {
+      color: #5f6d83;
+      font-size: 11px;
+      word-break: break-all;
+      max-width: 180px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cdd9ea;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 24px rgba(19, 28, 43, 0.12);
+      color: #263042;
+      font-size: 12px;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1320px) {
+      .filter-layout { grid-template-columns: 1fr; }
+      .mini-kpis { min-width: 0; }
+    }
+
+    @media (max-width: 1180px) {
+      .search-row { grid-template-columns: 1fr; }
+      .stats { justify-content: flex-start; }
+      .stats-actions { margin-left: 6px; }
+    }
+
+    @media (max-width: 760px) {
+      .title { font-size: 24px; }
+      .shell { padding: 0 8px; }
+      .hero { padding: 9px; }
+      .mini-kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="console-switch" role="tablist" aria-label="Console switch">
+          <a class="console-link" role="tab" aria-selected="false" href="/">Skill Console</a>
+          <a class="console-link active" role="tab" aria-selected="true" href="/mcp">MCP Console</a>
+        </div>
+        <div class="title-row">
+          <h1 class="title">MCP Console</h1>
+          <p class="subtitle">MCP asset inventory, availability, model access, and whitelist governance</p>
+        </div>
+        <div class="meta">
+          <span class="meta-pill" id="generatedAt">Generated: -</span>
+          <span class="meta-pill" id="scopeDesc">Scope: plugin + global MCP registry</span>
+          <span class="meta-pill" id="policyModePill">Governance: observe only</span>
+          <span class="meta-pill" id="integrationPill">Integration: -</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="top-strip">
+        <div class="search-row">
+          <label class="search" aria-label="search mcp">
+            <input id="q" placeholder="Search by name / reason / target / source" />
+          </label>
+          <div class="stats">
+            <div class="stat"><span class="k">Total</span><span class="v" id="kTotal">0</span></div>
+            <div class="stat"><span class="k">Available</span><span class="v" id="kHealthy">0</span></div>
+            <div class="stat"><span class="k">Degraded</span><span class="v" id="kDegraded">0</span></div>
+            <div class="stats-actions">
+              <button class="btn primary" id="scanBtn">Run Scan</button>
+              <div class="more-wrap">
+                <button class="btn" id="moreBtn">More</button>
+                <div class="more-menu" id="moreMenu">
+                  <button class="more-item" id="exportJsonBtn">Export JSON</button>
+                  <button class="more-item" id="exportCsvBtn">Export CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-layout">
+          <div class="filter-row" id="filters"></div>
+          <div class="mini-kpis">
+            <div class="mini-card">
+              <div class="mini-title">Availability</div>
+              <div class="mini-body">
+                <div class="pie" id="availabilityPie"></div>
+                <div class="legend" id="availabilityLegend"></div>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">Model Access</div>
+              <div class="mini-body">
+                <div class="pie" id="modelAccessPie"></div>
+                <div class="legend" id="modelAccessLegend"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-line" id="diffSummary">Compared with previous scan: no change.</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col style="width:150px" />
+            <col style="width:240px" />
+            <col style="width:110px" />
+            <col style="width:260px" />
+            <col style="width:120px" />
+            <col style="width:125px" />
+            <col style="width:140px" />
+            <col style="width:115px" />
+            <col style="width:200px" />
+            <col style="width:340px" />
+            <col style="width:120px" />
+            <col style="width:170px" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>MCP</th>
+              <th>Purpose</th>
+              <th>Transport</th>
+              <th>Target</th>
+              <th>Source Trust</th>
+              <th>Availability</th>
+              <th>Model Access</th>
+              <th>Whitelist</th>
+              <th>Reason</th>
+              <th>Suggestion</th>
+              <th>Action</th>
+              <th>Path</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script>
+    let ALL_ROWS = [];
+    const state = {
+      q: '',
+      mode: 'warn',
+      filters: {
+        transport: new Set(),
+        availability_status: new Set(),
+        model_access: new Set(),
+        whitelist_status: new Set(),
+      },
+    };
+
+    const CACHE_KEYS = { mcp: 'skill_console.cache.mcp_overview.v2', skills: 'skill_console.cache.skills.v1' };
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    let operationsBusy = false;
+    function showToast(text) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = text;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function readSessionCache(key) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch { return null; }
+    }
+
+    function writeSessionCache(key, payload) {
+      try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), payload })); } catch {}
+    }
+
+    function isFreshCache(entry, ttlMs = CACHE_TTL_MS) {
+      if (!entry || !entry.at) return false;
+      return Date.now() - Number(entry.at) <= ttlMs;
+    }
+
+    function formatBeijingTime(iso) {
+      const raw = String(iso || '').trim();
+      if (!raw) return '-';
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return raw;
+      return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).format(d).replace(/\//g, '-');
+    }
+
+    function allOperationButtons() {
+      return Array.from(document.querySelectorAll(
+        '#scanBtn, #moreBtn, .seg-btn[data-mode], .more-item, button[data-act][data-id]'
+      ));
+    }
+
+    function setOperationsBusy(busy) {
+      operationsBusy = Boolean(busy);
+      allOperationButtons().forEach((btn) => {
+        if (!btn) return;
+        if (operationsBusy) {
+          btn.dataset.prevDisabled = btn.disabled ? '1' : '0';
+          btn.disabled = true;
+        } else {
+          // Only restore controls that were marked in this busy cycle.
+          if (!Object.prototype.hasOwnProperty.call(btn.dataset, 'prevDisabled')) return;
+          const prev = btn.dataset.prevDisabled === '1';
+          btn.disabled = prev;
+          delete btn.dataset.prevDisabled;
+        }
+      });
+    }
+
+    async function withBusyButton(btn, ingText, runner) {
+      if (!btn) return runner();
+      const originalText = btn.textContent;
+      const originalDisabled = btn.disabled;
+      setOperationsBusy(true);
+      btn.disabled = true;
+      btn.classList.add('busy');
+      if (ingText) btn.textContent = ingText;
+      try {
+        return await runner();
+      } finally {
+        btn.textContent = originalText;
+        btn.disabled = originalDisabled;
+        btn.classList.remove('busy');
+        setOperationsBusy(false);
+      }
+    }
+
+    function badgeByHealth(v) {
+      const t = String(v || 'unknown').toLowerCase();
+      if (t === 'healthy') return '<span class="badge good">healthy</span>';
+      if (t === 'degraded') return '<span class="badge bad">degraded</span>';
+      return '<span class="badge unk">unknown</span>';
+    }
+
+    function availabilityBadge(v) {
+      const t = String(v || 'unknown').toLowerCase();
+      if (t === 'available') return '<span class="badge good">available</span>';
+      if (t === 'degraded') return '<span class="badge bad">degraded</span>';
+      return '<span class="badge unk">unknown</span>';
+    }
+
+    function modelAccessBadge(v) {
+      const t = String(v || 'unknown').toLowerCase();
+      if (t === 'callable_likely') return '<span class="badge good">callable likely</span>';
+      if (t === 'not_callable') return '<span class="badge bad">not callable</span>';
+      return '<span class="badge unk">unknown</span>';
+    }
+
+    function complianceBadge(v) {
+      const t = String(v || 'unapproved').toLowerCase();
+      return t === 'approved' ? '<span class="badge good">approved</span>' : '<span class="badge bad">unapproved</span>';
+    }
+
+    function stageBadge(v) {
+      const t = String(v || 'discovered').toLowerCase();
+      if (t === 'usable') return '<span class="badge good">usable</span>';
+      if (t === 'authorized') return '<span class="badge" style="background:#eaf3ff;color:#1f5fbf;border-color:#bfd8ff">authorized</span>';
+      if (t === 'connectable') return '<span class="badge" style="background:#fff8ea;color:#9a650f;border-color:#f2ddb2">connectable</span>';
+      return '<span class="badge unk">discovered</span>';
+    }
+
+    function gateBadge(v) {
+      const t = String(v || 'allowed').toLowerCase();
+      if (t === 'blocked') return '<span class="badge bad">blocked</span>';
+      if (t === 'warn') return '<span class="badge" style="background:#fff8ea;color:#9a650f;border-color:#f2ddb2">warn</span>';
+      return '<span class="badge good">allowed</span>';
+    }
+
+    function uniq(list, key) {
+      return [...new Set((list || []).map((x) => String(x?.[key] || '')).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b), 'en'));
+    }
+
+    function makeFilterLine(key, label, values) {
+      const row = document.createElement('div');
+      row.className = 'filter-line';
+
+      const title = document.createElement('div');
+      title.className = 'filter-label';
+      title.textContent = label;
+      row.appendChild(title);
+
+      const all = document.createElement('button');
+      all.className = 'chip';
+      all.textContent = 'All';
+      all.onclick = () => {
+        state.filters[key].clear();
+        renderFilters();
+        applyFilters();
+      };
+      row.appendChild(all);
+
+      values.forEach((v) => {
+        const value = typeof v === 'string' ? v : String(v?.value || '');
+        const text = typeof v === 'string' ? v : String(v?.label || value);
+        if (!value) return;
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = text;
+        chip.dataset.value = value;
+        chip.onclick = () => {
+          if (state.filters[key].has(value)) state.filters[key].delete(value);
+          else state.filters[key].add(value);
+          renderFilters();
+          applyFilters();
+        };
+        row.appendChild(chip);
+      });
+
+      return row;
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById('filters');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const defs = [
+        ['transport', 'Transport', uniq(ALL_ROWS, 'transport')],
+        ['availability_status', 'Availability', ['available', 'degraded', 'unknown']],
+        ['model_access', 'Model Access', ['callable_likely', 'not_callable', 'unknown']],
+        ['whitelist_status', 'Whitelist', ['approved', 'unapproved']],
+      ];
+
+      defs.forEach(([k, l, values]) => wrap.appendChild(makeFilterLine(k, l, values)));
+
+      wrap.querySelectorAll('.filter-line').forEach((line, idx) => {
+        const key = defs[idx][0];
+        line.querySelectorAll('.chip').forEach((chip) => {
+          const value = chip.dataset.value || chip.textContent;
+          if (chip.textContent === 'All' && state.filters[key].size === 0) chip.classList.add('active');
+          else if (state.filters[key].has(value)) chip.classList.add('active');
+          else chip.classList.remove('active');
+        });
+      });
+    }
+
+    function passSearch(r) {
+      const q = String(state.q || '').trim().toLowerCase();
+      if (!q) return true;
+      const text = [
+        r.name, r.purpose, r.transport, r.availability_status, r.model_access,
+        r.reason_code, r.health_detail, r.availability_detail, r.availability_explanation,
+        r.model_access_detail, r.model_access_explanation, r.reason_explanation, r.whitelist_status, r.source_trust,
+        r.url, r.command, r.source_path, r.issue_impact, r.issue_suggestion,
+      ].join(' ').toLowerCase();
+      return text.includes(q);
+    }
+
+    function renderRows(rows) {
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = rows.map((r) => {
+        const target = r.transport === 'http' || r.transport === 'sse' || r.transport === 'streamable_http'
+          ? esc(r.url || '-')
+          : (r.transport === 'stdio' ? esc((r.command || '-') + ' ' + (Array.isArray(r.args) ? r.args.join(' ') : '')) : '-');
+
+        const suggestionHtml = (r.issue_suggestion || r.issue_impact)
+          ? `<div class=\"insight-main\">${esc(r.issue_suggestion || '-')}</div><div class=\"insight-sub\">${esc(r.issue_impact || '')}</div><div class=\"insight-source\">${esc(r.issue_source || 'gpt')}</div>`
+          : `<div class=\"reason-sub\">No issue detected</div>`;
+        const isApproved = String(r.whitelist_status || r.compliance_status || '') === 'approved';
+        const actionHtml = `
+          <button class=\"act white\" data-act=\"whitelist_add\" data-id=\"${esc(r.id || '')}\" ${isApproved ? 'disabled' : ''}>Add White</button>
+          <button class=\"act remove\" data-act=\"whitelist_remove\" data-id=\"${esc(r.id || '')}\" ${isApproved ? '' : 'disabled'}>Remove White</button>
+        `;
+
+        return `
+          <tr>
+            <td>${esc(r.name || '-')}</td>
+            <td><div class="insight-main">${esc(r.purpose || '-')}</div></td>
+            <td>${esc(r.transport || '-')}</td>
+            <td>${target}</td>
+            <td>${esc(r.source_trust || '-')}</td>
+            <td>${availabilityBadge(r.availability_status)}<div class="reason-sub">${esc(r.availability_explanation || r.availability_detail || '')}</div></td>
+            <td>${modelAccessBadge(r.model_access)}<div class="reason-sub">${esc(r.model_access_explanation || r.model_access_detail || '')}</div></td>
+            <td>${complianceBadge(r.whitelist_status || r.compliance_status)}</td>
+            <td><div class="reason-main">${esc(r.reason_code || '')}</div><div class="reason-sub">${esc(r.reason_explanation || r.health_detail || '')}</div></td>
+            <td>${suggestionHtml}</td>
+            <td><div class="actions">${actionHtml}</div></td>
+            <td><div class="source-file">${esc(r.source_path || '-')}</div></td>
+          </tr>`;
+      }).join('');
+      bindRowActions();
+    }
+
+    function applyFilters() {
+      const rows = ALL_ROWS.filter((r) => {
+        if (!passSearch(r)) return false;
+        for (const [k, set] of Object.entries(state.filters)) {
+          if (set.size > 0 && !set.has(String(r?.[k] || ''))) return false;
+        }
+        return true;
+      });
+      renderRows(rows);
+    }
+
+    async function callMcpAction(type, id = '', extra = {}) {
+      const res = await fetch('/api/mcp/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, id, ...extra }),
+      });
+      const data = await res.json();
+      if (!res.ok || data?.ok === false) throw new Error(data?.error || data?.message || 'mcp action failed');
+      return data;
+    }
+
+    function bindRowActions() {
+      document.querySelectorAll('button[data-act][data-id]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const el = e.currentTarget;
+          const type = String(el.getAttribute('data-act') || '');
+          const id = String(el.getAttribute('data-id') || '');
+          if (!type || !id) return;
+          try {
+            await withBusyButton(el, 'Running...', async () => {
+              showToast(`Running ${type}...`);
+              await callMcpAction(type, id);
+              await load(true);
+            });
+            showToast(`${type} done`);
+          } catch (err) {
+            showToast(`Action failed: ${err?.message || err}`);
+          }
+        });
+      });
+    }
+
+    function setModeUi(mode) {
+      state.mode = String(mode || 'warn');
+      document.getElementById('policyModePill').textContent = 'Governance: whitelist observed';
+      document.querySelectorAll('.seg-btn[data-mode]').forEach((btn) => {
+        const active = btn.getAttribute('data-mode') === state.mode;
+        btn.classList.toggle('active', active);
+      });
+    }
+
+    function integrationStatusText(payload) {
+      const ok = !!payload?.integrated;
+      const detail = String(payload?.display_detail || payload?.detail || '-');
+      const low = detail.toLowerCase();
+      let level = 'down';
+      if (ok) level = 'ok';
+      else if (low.includes('timeout') || low.includes('network') || low.includes('abort') || low.includes('probe')) level = 'degraded';
+      return `${level}: ${detail}`;
+    }
+
+    function renderPie(pieId, legendId, items) {
+      const total = items.reduce((a, b) => a + Number(b.value || 0), 0) || 1;
+      let acc = 0;
+      const stops = [];
+      for (const item of items) {
+        const v = Number(item.value || 0);
+        const from = (acc / total) * 100;
+        acc += v;
+        const to = (acc / total) * 100;
+        stops.push(`${item.color} ${from}% ${to}%`);
+      }
+      const pie = document.getElementById(pieId);
+      pie.style.background = `conic-gradient(${stops.join(', ')})`;
+
+      const legend = document.getElementById(legendId);
+      legend.innerHTML = items.map((x) => `<div class="legend-line"><span class="dot" style="background:${x.color}"></span>${esc(x.label)}: ${Number(x.value || 0)}</div>`).join('');
+    }
+
+    function applyOverview(data) {
+      document.getElementById('generatedAt').textContent = `Generated (UTC+8): ${formatBeijingTime(data.generated_at)}`;
+
+      setModeUi(data.policy?.enforcement_mode || 'warn');
+
+      const inspectorText = integrationStatusText(data.integrations?.inspector || {});
+      const registryText = integrationStatusText(data.integrations?.registry || {});
+      document.getElementById('integrationPill').textContent = `Integration: Inspector ${inspectorText} | Registry ${registryText}`;
+
+      document.getElementById('kTotal').textContent = String(data.summary?.total ?? 0);
+      document.getElementById('kHealthy').textContent = String(data.summary?.available ?? 0);
+      document.getElementById('kDegraded').textContent = String(data.summary?.availability_degraded ?? 0);
+
+      const added = Number(data.diff?.added || 0);
+      const changed = Number(data.diff?.changed || 0);
+      const removed = Number(data.diff?.removed || 0);
+      document.getElementById('diffSummary').textContent = `Compared with previous scan: added ${added}, changed ${changed}, removed ${removed}.`;
+
+      renderPie('availabilityPie', 'availabilityLegend', [
+        { label: 'available', value: Number(data.summary?.available || 0), color: '#98e3cf' },
+        { label: 'degraded', value: Number(data.summary?.availability_degraded || 0), color: '#f0b9b2' },
+        { label: 'unknown', value: Number(data.summary?.availability_unknown || 0), color: '#dbe4f2' },
+      ]);
+
+      renderPie('modelAccessPie', 'modelAccessLegend', [
+        { label: 'callable likely', value: Number(data.summary?.model_callable_likely || 0), color: '#98e3cf' },
+        { label: 'not callable', value: Number(data.summary?.model_not_callable || 0), color: '#f0b9b2' },
+        { label: 'unknown', value: Number(data.summary?.model_access_unknown || 0), color: '#dbe4f2' },
+      ]);
+
+      ALL_ROWS = Array.isArray(data.rows) ? data.rows : [];
+      renderFilters();
+      applyFilters();
+    }
+
+    async function warmSkillsCache() {
+      const cached = readSessionCache(CACHE_KEYS.skills);
+      if (isFreshCache(cached)) return;
+      const res = await fetch('/api/skills', { method: 'GET', cache: 'no-store' });
+      if (!res.ok) return;
+      const payload = await res.json();
+      writeSessionCache(CACHE_KEYS.skills, payload || {});
+    }
+
+    async function load(force = false) {
+      if (!force) {
+        const cached = readSessionCache(CACHE_KEYS.mcp);
+        if (cached?.payload) {
+          applyOverview(cached.payload);
+          if (isFreshCache(cached)) return;
+        }
+      }
+      const res = await fetch('/api/mcp/overview' + (force ? '?force=1' : ''), { cache: 'no-store' });
+      if (!res.ok) throw new Error('failed to load MCP overview');
+      const data = await res.json();
+      writeSessionCache(CACHE_KEYS.mcp, data || {});
+      applyOverview(data || {});
+    }
+
+    document.getElementById('q').addEventListener('input', (e) => {
+      state.q = e.target.value;
+      applyFilters();
+    });
+
+    document.getElementById('scanBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('scanBtn');
+      await withBusyButton(btn, 'Scanning...', async () => {
+        showToast('Running scan...');
+        await load(true);
+        showToast('Scan done');
+      });
+    });
+
+    document.querySelectorAll('.seg-btn[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const mode = String(btn.getAttribute('data-mode') || 'warn');
+        if (mode === state.mode) return;
+        try {
+          await withBusyButton(btn, 'Switching...', async () => {
+            setModeUi(mode);
+            showToast(`Switching mode to ${mode}...`);
+            await callMcpAction('set_mode', '', { mode });
+            await load(true);
+          });
+          showToast('Mode updated');
+        } catch (err) {
+          showToast(`Mode update failed: ${err?.message || err}`);
+          await load(true);
+        }
+      });
+    });
+
+    const moreBtn = document.getElementById('moreBtn');
+    const moreMenu = document.getElementById('moreMenu');
+    moreBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      moreMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', () => moreMenu.classList.remove('open'));
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      window.open('/api/mcp/export?format=json', '_blank');
+      moreMenu.classList.remove('open');
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      window.open('/api/mcp/export?format=csv', '_blank');
+      moreMenu.classList.remove('open');
+    });
+
+    warmSkillsCache().catch(() => {});
+    load().catch((err) => {
+      const tbody = document.getElementById('rows');
+      tbody.innerHTML = `<tr><td colspan="12" style="color:#c13f35">Load failed: ${esc(err?.message || err)}</td></tr>`;
+      showToast(`Load failed: ${err?.message || err}`);
+    });
+  </script>
+</body>
+</html>

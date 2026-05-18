@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "project_name": "share-demo",
+  "core_protection": {
+    "auto_fork_on_manual_change": false,
+    "skip_if_recent_update_minutes": 15,
+    "custom_suffix": "custom",
+    "semantic_alias": {},
+    "hard_trigger_keywords": [
+      "requirement",
+      "architecture",
+      "testing",
+      "frontend"
+    ]
+  },
+  "routing": {
+    "priority_strategy": "custom_first",
+    "enforce_custom_before_core": true
+  },
+  "darwin": {
+    "mode": "readonly",
+    "weights": {
+      "frontmatter_quality": 8,
+      "workflow_clarity": 15,
+      "edge_case_coverage": 10,
+      "checkpoint_design": 7,
+      "instruction_specificity": 15,
+      "resource_integration": 5,
+      "overall_architecture": 15,
+      "live_test_performance": 25
+    }
+  },
+  "update_policy": {
+    "protect_internal_custom_from_bulk_update": true,
+    "protect_internal_custom_from_single_update": true
+  }
+}
+

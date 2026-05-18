@@ -1,0 +1,263 @@
+{
+  "skills": {
+    "generated_at": "2026-05-18T00:00:00.000Z",
+    "duplicate_groups": 0,
+    "darwin_installed": true,
+    "token_connected": false,
+    "llm_token_connected": false,
+    "gpt_call_status": {
+      "enabled": false,
+      "model": "demo-model",
+      "endpoint": "mock",
+      "last_attempt_at": null,
+      "last_success_at": null,
+      "last_error": ""
+    },
+    "policy": {
+      "project_name": "share-demo",
+      "routing": {
+        "enforce_custom_before_core": true
+      },
+      "darwin": {
+        "mode": "readonly"
+      }
+    },
+    "router": {
+      "rules": []
+    },
+    "history": [
+      {
+        "id": "demo-history-1",
+        "type": "share_snapshot",
+        "at": "2026-05-18T00:00:00.000Z"
+      }
+    ],
+    "rows": [
+      {
+        "name": "diagnose",
+        "core_name": "diagnose",
+        "intro": "Disciplined debugging workflow for reproduce, minimize, hypothesize, instrument, fix, and regression-test.",
+        "source": "Community Open Source",
+        "developer_type": "Community Open Source",
+        "category": "Engineering",
+        "layer": "global",
+        "provider": "Codex",
+        "status": "enabled",
+        "path": "<codex-home>/skills/diagnose",
+        "builtin": false,
+        "skill_kind": "core",
+        "risk_level": "medium",
+        "risk_summary": "Medium risk: may inspect code and run commands.",
+        "risk_details": "Requires review before enabling command execution in a live environment.",
+        "darwin_total": 84,
+        "darwin_dims": {
+          "frontmatter_quality": 90,
+          "workflow_clarity": 88,
+          "edge_case_coverage": 78,
+          "checkpoint_design": 76,
+          "instruction_specificity": 86,
+          "resource_integration": 72,
+          "overall_architecture": 88,
+          "live_test_performance": 82
+        },
+        "darwin_weights": {
+          "frontmatter_quality": 8,
+          "workflow_clarity": 15,
+          "edge_case_coverage": 10,
+          "checkpoint_design": 7,
+          "instruction_specificity": 15,
+          "resource_integration": 5,
+          "overall_architecture": 15,
+          "live_test_performance": 25
+        },
+        "darwin_formula": "Demo weighted score.",
+        "darwin_at": "2026-05-18T00:00:00.000Z",
+        "darwin_source": "mock-data",
+        "asm_total": 81,
+        "asm_dims": {
+          "structure": 86,
+          "description": 82,
+          "workflow_clarity": 84,
+          "context_efficiency": 78,
+          "safety": 76,
+          "testability": 80,
+          "naming": 90,
+          "governance": 74
+        },
+        "asm_weights": {
+          "structure": 14,
+          "description": 12,
+          "workflow_clarity": 14,
+          "context_efficiency": 12,
+          "safety": 18,
+          "testability": 12,
+          "naming": 10,
+          "governance": 8
+        },
+        "asm_formula": "Demo ASM-style score.",
+        "compare_status": "UP_TO_DATE",
+        "compare_reason": "Mock share data only.",
+        "can_update": false,
+        "update_impact_grade": "low",
+        "update_suggestion": "Review upstream changes before enabling live update.",
+        "update_content_judgment": "No live comparison is performed in share mode.",
+        "governance_hint": "Dry-run only.",
+        "snapshots": []
+      },
+      {
+        "name": "frontend-design-custom",
+        "core_name": "frontend-design",
+        "intro": "Project-specific frontend guidance layered above a core design skill.",
+        "source": "Derived from core: frontend-design",
+        "developer_type": "Internal Custom",
+        "category": "Design",
+        "layer": "project",
+        "provider": "Demo Project",
+        "status": "enabled",
+        "path": "<project>/skills/frontend-design-custom",
+        "builtin": false,
+        "skill_kind": "custom",
+        "risk_level": "low",
+        "risk_summary": "Low risk: documentation and UI guidance only.",
+        "risk_details": "No executable scripts in this demo row.",
+        "darwin_total": 91,
+        "darwin_dims": {
+          "frontmatter_quality": 92,
+          "workflow_clarity": 94,
+          "edge_case_coverage": 88,
+          "checkpoint_design": 90,
+          "instruction_specificity": 93,
+          "resource_integration": 84,
+          "overall_architecture": 92,
+          "live_test_performance": 90
+        },
+        "darwin_weights": {
+          "frontmatter_quality": 8,
+          "workflow_clarity": 15,
+          "edge_case_coverage": 10,
+          "checkpoint_design": 7,
+          "instruction_specificity": 15,
+          "resource_integration": 5,
+          "overall_architecture": 15,
+          "live_test_performance": 25
+        },
+        "darwin_formula": "Demo weighted score.",
+        "darwin_at": "2026-05-18T00:00:00.000Z",
+        "darwin_source": "mock-data",
+        "asm_total": 89,
+        "asm_dims": {
+          "structure": 88,
+          "description": 92,
+          "workflow_clarity": 91,
+          "context_efficiency": 86,
+          "safety": 90,
+          "testability": 84,
+          "naming": 92,
+          "governance": 88
+        },
+        "asm_weights": {
+          "structure": 14,
+          "description": 12,
+          "workflow_clarity": 14,
+          "context_efficiency": 12,
+          "safety": 18,
+          "testability": 12,
+          "naming": 10,
+          "governance": 8
+        },
+        "asm_formula": "Demo ASM-style score.",
+        "compare_status": "UNCOMPARABLE",
+        "compare_reason": "Custom project skill.",
+        "can_update": false,
+        "update_impact_grade": "unknown",
+        "update_suggestion": "Manual review required for custom skills.",
+        "update_content_judgment": "Share mode does not inspect local files.",
+        "governance_hint": "Protect custom layers from bulk updates.",
+        "snapshots": []
+      }
+    ]
+  },
+  "mcp": {
+    "generated_at": "2026-05-18T00:00:00.000Z",
+    "policy": {
+      "enforcement_mode": "observe"
+    },
+    "integrations": {
+      "inspector": {
+        "integrated": false,
+        "display_detail": "share mode: no local inspector probe"
+      },
+      "registry": {
+        "integrated": false,
+        "display_detail": "share mode: no registry network call"
+      }
+    },
+    "summary": {
+      "total": 2,
+      "available": 1,
+      "availability_degraded": 1,
+      "availability_unknown": 0,
+      "model_callable_likely": 1,
+      "model_not_callable": 0,
+      "model_access_unknown": 1
+    },
+    "diff": {
+      "added": 0,
+      "changed": 0,
+      "removed": 0
+    },
+    "rows": [
+      {
+        "id": "filesystem-demo",
+        "name": "filesystem-demo",
+        "purpose": "Example stdio MCP server used to explain inventory and whitelist flows.",
+        "transport": "stdio",
+        "command": "node",
+        "args": [
+          "./examples/mock-mcp-server.js"
+        ],
+        "url": "",
+        "source_trust": "official-demo",
+        "availability_status": "available",
+        "availability_detail": "mock server definition is well formed",
+        "availability_explanation": "The share edition does not launch the command.",
+        "model_access": "callable_likely",
+        "model_access_detail": "demo-only assumption",
+        "model_access_explanation": "A live Codex session would still need explicit MCP registration.",
+        "whitelist_status": "approved",
+        "compliance_status": "approved",
+        "reason_code": "demo_available",
+        "reason_explanation": "Static mock row.",
+        "issue_suggestion": "Keep command-based MCP servers behind explicit user approval.",
+        "issue_impact": "Prevents accidental execution of local tools.",
+        "issue_source": "mock",
+        "source_path": "<project>/examples/mcp.config.example.json"
+      },
+      {
+        "id": "docs-demo",
+        "name": "docs-demo",
+        "purpose": "Example HTTP MCP server row showing degraded availability.",
+        "transport": "http",
+        "command": "",
+        "args": [],
+        "url": "http://127.0.0.1:3000/mcp",
+        "source_trust": "user-demo",
+        "availability_status": "degraded",
+        "availability_detail": "not probed in share mode",
+        "availability_explanation": "Network probes are disabled.",
+        "model_access": "unknown",
+        "model_access_detail": "not visible to this mock server",
+        "model_access_explanation": "Share mode cannot enumerate model-exposed tools.",
+        "whitelist_status": "unapproved",
+        "compliance_status": "unapproved",
+        "reason_code": "share_mode_no_probe",
+        "reason_explanation": "No real network call was made.",
+        "issue_suggestion": "Add a health probe only in a trusted local deployment.",
+        "issue_impact": "Avoids calling unknown endpoints from a public demo.",
+        "issue_source": "mock",
+        "source_path": "<project>/examples/mcp.config.example.json"
+      }
+    ]
+  }
+}
+

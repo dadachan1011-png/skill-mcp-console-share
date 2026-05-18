@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "approved_servers": [
+    "filesystem-demo"
+  ],
+  "approved_sources": [
+    "official-demo"
+  ]
+}
+

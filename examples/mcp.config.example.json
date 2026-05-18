@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "filesystem-demo": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "./examples/mock-mcp-server.js"
+      ],
+      "env": {
+        "DEMO_API_KEY": "replace-with-your-own-key"
+      }
+    },
+    "docs-demo": {
+      "type": "http",
+      "url": "http://127.0.0.1:3000/mcp"
+    }
+  }
+}
+
